@@ -15,37 +15,78 @@
 \section{Inleiding}%
 \label{sec:inleiding}
 
-Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
+Visienetwerken voor objectdetectie worden steeds vaker ingezet voor automatische kwaliteitscontrole op productielijnen. Ze moeten dan op compacte edge-hardware draaien, dicht bij de machine, zonder verbinding met een server. Die hardware heeft beperkt geheugen en rekenkracht, terwijl nauwkeurige modellen juist groot zijn. Dit voorstel onderzoekt hoe het geheugengebruik van zulke modellen kan dalen zonder dat de detectie merkbaar verslechtert.
 
+\subsection{Casus}
+ De doelgroep bestaat uit de ontwikkelaars en data-engineers van ArcelorMittal Gent (Zelzate) die visiesystemen voor oppervlakte-inspectie bouwen, onderhouden en in productie zetten. Het gaat dus om IT-professionals binnen één bedrijf, niet om de staalindustrie in het algemeen.
+
+ Over het neurale visiesysteem van de vestiging in Gent-Zelzate is publiek niets gevonden. Wel is bekend dat een andere vestiging van ArcelorMittal, in Bremen, sinds 2022 de software \emph{SST Surface AI} van Smart Steel Technologies gebruikt voor oppervlakte-inspectie en defectdetectie. Die software is gebaseerd op eigen deep-learningtechnologie, zonder publieke details over architectuur of inferentieplatform \autocite{sst2022}. Een artikel uit 2025 over ArcelorMittal Brazilië beschrijft een vergelijkbaar AI-algoritme, \emph{Standard Coil}, dat aan het camerasysteem is gekoppeld \autocite{arcelor2025}. Dat zijn geen bronnen over Gent, dus het systeem daar moet bij het bedrijf worden opgevraagd.
+
+ \textcolor{hogent-orange}{Oppervlaktedefecten op gewalste staalplaat, zoals krassen, insluitingen en walsvlekken, worden bij ArcelorMittal Gent (Zelzate) automatisch gedetecteerd met een neuraal visiesysteem. Een inspectiemodel moet op de productielijn draaien, binnen de cyclustijd, met de rekenkracht en het geheugen van het inspectieapparaat. Het vermoeden is dat het piekgeheugen van zo'n model, zeker bij hogere beeldresolutie, de keuze van hardware of de haalbaarheid van een bepaald model beperkt. Dit is een aanname die met de begeleider bij het bedrijf moet worden bevestigd.}
+
+Visiemodellen hebben niet alleen veel gewichten nodig. Activatiegeheugen schaalt kwadratisch mee met de beeldgrootte \autocite{an2026}. Een kleiner model is bovendien niet vanzelf sneller: \textcite{busemann2026} vonden dat geheugenbandbreedte de latentie bepaalt, niet het aantal FLOPs. Die bevinding komt uit segmentatiedecoders en niet uit objectdetectoren.
+
+\subsection{Hoofdonderzoeksvraag}
+
+\textcolor{hogent-darkgreen}{In welke mate verlaagt INT8-kwantisatie het piekgeheugen en de latentie van YOLOv8-detectoren voor oppervlaktefouten op een Jetson Orin Nano, en hoeveel nauwkeurigheid gaat daarbij verloren?}
+
+\subsection{Deelvragen en doelstellingen}
+
+\paragraph{Probleemdomein.}
 \begin{itemize}
-  \item kaderen thema
-  \item de doelgroep
-  \item de probleemstelling en (centrale) onderzoeksvraag
-  \item de onderzoeksdoelstelling
+    \item \textcolor{hogent-blue}{\textbf{P1.} Hoeveel piekgeheugen en latentie gebruiken YOLOv8n en YOLOv8s in FP32 op de Jetson Orin Nano, bij de beeldgrootte van de inspectiecamera?} \emph{Doel:} een gemeten uitgangspunt waarmee elke optimalisatie wordt vergeleken.
+    \item \textcolor{hogent-blue}{\textbf{P2.} Hoe herhaalbaar zijn metingen van piekgeheugen en latentie op dit apparaat?} \emph{Doel:} een meetprotocol dat ik zelf valideer, zodat de verschillen tussen configuraties betrouwbaar zijn.
 \end{itemize}
 
-Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
+\paragraph{Oplossingsdomein.}
+\begin{itemize}
+    \item \textcolor{hogent-purple}{\textbf{O1.} Hoeveel winst geven FP16 en INT8 (met TensorRT) op geheugen en latentie, en hoeveel mAP50-95 gaat er verloren ten opzichte van FP32?} \emph{Doel:} een tabel per model en precisie.
+    \item \textcolor{hogent-purple}{\textbf{O2.} Verandert de afweging tussen de kleine en de grotere variant, YOLOv8n en YOLOv8s?} \emph{Doel:} nagaan of de modelgrootte bepaalt hoeveel van de winst haalbaar is.
+    \item \textcolor{hogent-purple}{\textbf{O3.} Hoe kan de meting van geheugen, latentie en nauwkeurigheid herhaald worden met één tool?} \emph{Doel:} een open-source benchmarktool die de metingen automatisch uitvoert en de resultaten vergelijkbaar maakt.
+\end{itemize}
 
-De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
-
-Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
-
-Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
-
+\subsection{Eindresultaat}
+ Het eindresultaat is een werkende benchmarktool met de metingen, een tabel met geheugen, latentie en mAP per model en precisie, en een korte conclusie over de inzetbaarheid van INT8 op dit apparaat. Die tool is bruikbaar voor de ontwikkelaars bij ArcelorMittal Gent (Zelzate) om nieuwe modellen snel te toetsen.
 %---------- Stand van zaken ---------------------------------------------------
 
 \section{Literatuurstudie}%
 \label{sec:literatuurstudie}
 
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
+Deze literatuurstudie bespreekt eerst het probleemdomein en daarna het oplossingsdomein. Ze is beperkt tot acht recente bronnen uit 2025 en 2026. Zes daarvan zijn preprints op arXiv en twee zijn peer-reviewed artikelen. Bijna alle bronnen gebruiken objectdetectoren uit de YOLO-familie als testmodel. YOLO staat voor \emph{You Only Look Once}: zo'n model bekijkt een beeld in één doorgang en bepaalt tegelijk waar objecten zich bevinden en wat ze zijn. Die snelheid maakt YOLO populair in industriële toepassingen, en daarom is het ook de referentie in deze literatuur. De omvang is klein, dus de conclusies blijven voorlopig.
 
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
+\subsection{Probleemdomein: geheugen, rekenwerk en meting}
 
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
+Het geheugengebruik van een visienetwerk bestaat uit twee delen. Het eerste deel zijn de gewichten, de getallen die het model leert. Het tweede deel zijn de activaties: de tussenresultaten die het netwerk per beeld berekent. \textcite{an2026} tonen dat dat tweede deel kwadratisch meegroeit met de beeldgrootte. Een INT8-variant van MobileNetV2 heeft volgens hun meting al ongeveer 1,7~MB werkgeheugen nodig, ver boven het geheugen van kleine microcontrollers. Wie alleen de gewichten comprimeert, verkleint dus niet noodzakelijk het geheugen dat tijdens de inferentie nodig is.
 
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
+Het rekenwerk van een model wordt vaak uitgedrukt in FLOPs, het aantal drijvendekommabewerkingen. Die maat is eenvoudig, maar ze zegt weinig over de echte looptijd. \textcite{busemann2026} vonden op een Jetson Orin Nano dat een model met ongeveer 7\,\% minder FLOPs tot 2,62 keer sneller draaide, omdat de geheugenbandbreedte de snelheid bepaalde. Hun bevinding gaat over segmentatiedecoders en niet over objectdetectoren, dus ze moet voor detectie opnieuw worden getoetst.
 
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
+Ook de benchmarks die de vergelijking tussen modelgeneraties moeten ondersteunen, zijn beperkt. \textcite{jegham2025} vergeleken YOLOv3 tot en met YOLOv12 op een RTX 4090, maar ze beschrijven niet hoe de latentie werd gemeten. Voor YOLOv12x geven ze bovendien twee verschillende waarden. Met zo'n benchmark is het moeilijk te zien welk verschil tussen modellen echt is en welk verschil aan de meetopzet ligt.
+
+Metingen op echte edge-apparaten geven een beter beeld. \textcite{rey2025} maten YOLOv8 op een Jetson Orin Nano, een Jetson Orin NX en een Raspberry Pi 5. Het model haalde op de Raspberry Pi in FP32 slechts 7,32 beelden per seconde, te weinig voor realtime gebruik in hun dronetestopstelling. Het geheugen rapporteren ze echter niet. Ook \textcite{fernandez2026} hebben de latentie gemeten op de Jetson AGX Orin, de Orin Nano en de Raspberry Pi 5. Zij zagen dat early exits, tussenuitgangen in het netwerk, het RAM-gebruik verhogen terwijl de modelgrootte gelijk blijft. Die observatie is kwalitatief en bevat geen cijfers.
+
+\subsection{Oplossingsdomein: kwantisatie, pruning en distillatie}
+
+\subsubsection{Kwantisatie}
+ Bij kwantisatie worden de gewichten en activaties opgeslagen met minder bits. Een getal in INT8 neemt één byte in beslag, in FP32 vier bytes. Bij \emph{post-training quantization} (PTQ) gebeurt dat na het trainen, bij \emph{quantization-aware training} (QAT) al tijdens het trainen. \textcite{karimov2026} pasten statische INT8-kwantisatie met TensorRT toe op YOLO12n en YOLO12x, en vonden voor YOLO12n een relatief verlies van 18\,\% in mAP50-95. Voor het grotere model was het verlies 6\,\%. De kleine variant verliest dus relatief veel nauwkeurigheid. Op de Jetson-apparaten van \textcite{rey2025} leverde INT8 wel een duidelijke doorvoerwinst op: de Orin Nano haalde met het kleinste model ongeveer 53\,\% meer beelden per seconde dan in FP32.
+
+\subsubsection{Pruning}
+ Bij pruning worden gewichten verwijderd. Bij \emph{ongestructureerde} pruning verdwijnen losse gewichten, waardoor het model minder rekenwerk heeft maar de hardware er niet altijd sneller van wordt. Bij \emph{gestructureerde} pruning verdwijnen hele kanalen of blokken, en dat maakt versnelling op hardware eenvoudiger. \textcite{sabaghian2025} combineerden gestructureerde pruning met distillatie op YOLOv8-m voor luchtbeelden. Het aantal parameters daalde met 73,5\,\%, en de nauwkeurigheid (AP50) zakte van 50,2 naar 47,9. Hun snelheidsmetingen zijn echter gedaan op een GTX 1080, een desktop-GPU, en niet op een edge-apparaat. Voor een classificatiemodel, ResNet-152, vonden \textcite{fernandez2026} dat gestructureerde pruning op de Raspberry Pi 5 de snelste statische methode was, met een versnelling van 2,53 keer.
+
+\subsubsection{Kennisdistillatie}
+ Bij distillatie leert een klein studentmodel het gedrag van een groot docentmodel na. Het student-model is dan lichter, maar kan toch een deel van de nauwkeurigheid van het docentmodel behouden. \textcite{ma2025} pasten gefaseerde distillatie toe: een YOLOv8m-docent leerde een student met een MobileNetV4-backbone. Het doel was het detecteren van defecten aan goederentreinen. De student haalde een hogere mAP50-95 dan het kleine YOLOv8n-model, maar de geschiktheid voor een Jetson is niet gemeten en de dataset is niet openbaar.
+
+\subsection{Synthese: open vragen en onderzoeksgat}
+
+De bronnen spreken elkaar op vier punten tegen. Die tegenstrijdigheden leveren de onderzoeksvragen van dit voorstel.
+
+\begin{enumerate}
+    \item \emph{Hoe groot is het INT8-verlies voor kleine detectiemodellen?} \textcite{karimov2026} vonden 18\,\% voor YOLO12n, \textcite{rey2025} vonden voor YOLOv8n een daling van ongeveer 12 punten mAP50-95. De verschillen in modelversie, kalibratie en dataset maken een directe vergelijking lastig.
+    \item \emph{Levert INT8 op edge-hardware altijd snelheidswinst?} Op de RTX 2070 van \textcite{karimov2026} was FP16 sneller dan INT8, terwijl \textcite{rey2025} op de Jetson een duidelijke winst vonden.
+    \item \emph{Voorspellen FLOPs de latentie?} \textcite{jegham2025} vonden een duidelijke volgorde van modellen op één GPU. \textcite{busemann2026} laten zien dat die volgorde op andere hardware niet vanzelf standhoudt.
+    \item \emph{Hoeveel draagt distillatie bij?} \textcite{sabaghian2025} vonden een kleine winst van ongeveer 0,6 AP50-punt door distillatie. \textcite{ma2025} gebruikten andere basislijnen en mat niet op hardware, dus hun winst is niet direct te vergelijken.
+\end{enumerate}
+
+Het onderzoeksgat rechtvaardigt het werk, maar het is een afleiding uit ontbrekende bewijslast en geen vastgesteld resultaat. In de gelezen bronnen is geen studie gevonden die het piekgeheugen in RAM of GPU-geheugen per detectiemodel op een benoemd industrieel edge-apparaat meet, met een nauwkeurigheidsbudget erbij. Er bestaat ook geen gevalideerd protocol voor het meten van piekgeheugen. Stap 1 van de methodologie bevestigt dat met een gerichte zoektocht.
 
 % Voor literatuurverwijzingen zijn er twee belangrijke commando's:
 % \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
@@ -54,31 +95,46 @@ Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle no
 %   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
 %   ...'')
 
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
 
 %---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+Het onderzoek is afgebakend tot één apparaat, twee modelgroottes en twee optimalisaties. Het technische luik is een benchmarktool die de metingen uitvoert. De volledige opzet past in twaalf weken.
+\subsection{Buiten scope}
+ Pruning, kennisdistillatie, quantization-aware training, 2:4-sparsiteit, het vergelijken van meerdere modelfamilies en het gebruik van bedrijfsdata. Die onderdelen zijn interessant, maar ze passen niet in twaalf weken. Ze kunnen in een vervolgonderzoek worden opgepakt.
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+\begin{enumerate}
+    \item \textbf{Literatuur en afbakening (week 1 en 2).} Ik controleer de hardware die beschikbaar is en de licentie van de dataset NEU-DET. De lijst van bronnen wordt aangevuld met de documentatie van TensorRT en de Jetson.
+    \item \textbf{Dataset en baseline (week 2 tot en met 4).} Ik train YOLOv8n en YOLOv8s op NEU-DET, met een vaste train-, validatie- en testsplit. Het resultaat is een FP32-model per grootte met een gemeten mAP50-95. Trainen gebeurt op een GPU van de school of via Google Colab.
+    \item \textbf{Meetprotocol (week 4 en 5).} Latentie meet ik met trtexec, met een opwarmfase en een vast aantal iteraties, bij batchgrootte 1. Piekgeheugen lees ik uit met jtop en de geheugenstatistieken van TensorRT. Elke meting herhaal ik vijf keer. Het protocol is klaar als de spreiding over die herhalingen klein genoeg is.
+    \item \textbf{Optimalisatie (week 5 tot en met 7).} Ik exporteer de modellen naar ONNX en bouw daarna FP16- en INT8-engines met TensorRT. Voor de INT8-kalibratie gebruik ik een vaste set van ongeveer 500 trainingsbeelden.
+    \item \textbf{Benchmarktool (week 6 tot en met 9).} Ik bouw een Python-tool die alle configuraties uitvoert, de resultaten in een CSV-bestand opslaat en een grafiek maakt. Daarnaast komt er een eenvoudige demo die een detectie op een afbeelding toont. De code staat in een GitHub-repository.
+    \item \textbf{Analyse (week 10).} Ik vergelijk de zes configuraties (twee modellen, drie precisies) op geheugen, latentie en mAP50-95. Verschillen tellen alleen mee als ze groter zijn dan de spreiding van het meetprotocol.
+\end{enumerate}
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+Het schrijven van de bachelorproef loopt parallel met de uitvoering, vanaf week 6. Zo blijven de laatste weken vrij voor herhaalde metingen en afwerking.
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+\subsection{Tools}
+ Python, Ultralytics (YOLOv8), TensorRT (trtexec), JetPack, jtop, NEU-DET en een Git-repository.
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
-
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+\paragraph{Planning en deliverables.}
+\begin{itemize}
+    \item Week 1 tot 2: afbakening en literatuur. Deliverable: bronnenlijst en bevestigde hardware.
+    \item Week 2 tot 4: baseline. Deliverable: twee FP32-modellen met mAP50-95.
+    \item Week 4 tot 5: meetprotocol. Deliverable: een gevalideerd protocol met herhaalbaarheid.
+    \item Week 5 tot 7: optimalisatie. Deliverable: FP16- en INT8-engines.
+    \item Week 6 tot 9: benchmarktool. Deliverable: werkende tool in een repository.
+    \item Week 10: analyse. Deliverable: tabel en grafiek van de zes configuraties.
+    \item Week 11: herhaalde metingen en documentatie van de tool. Deliverable: gecontroleerde resultaten en een gedocumenteerde repository.
+    \item Week 12: afwerking. Deliverable: het eindverslag, klaar voor indiening.
+\end{itemize}
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Verwacht resultaat, conclusie}%
 \label{sec:verwachte_resultaten}
 
-Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
+Dit zijn verwachtingen, geen bevindingen. Ik verwacht dat INT8 het piekgeheugen van beide modellen duidelijk verlaagt, met een mAP-verlies dat voor YOLOv8s kleiner is dan voor YOLOv8n. Dat past bij de bevindingen van \textcite{karimov2026} en \textcite{rey2025}. Voor de latentie verwacht ik een verschil per precisie, en FLOPs verwacht ik een slechte voorspeller van de gemeten latentie. Dat sluit aan bij \textcite{busemann2026}.
 
-Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
-
-Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
+Als de verwachtingen standhouden, kan het bedrijf met de tool en de tabel bepalen of INT8 op dit apparaat voldoende nauwkeurigheid houdt. Als ze niet standhouden, is dat ook een bruikbare uitkomst: dan laat de meting zien dat een andere precisie of een andere modelgrootte nodig is. De conclusies gelden voor één apparaat, één dataset en twee modelgroottes.
 

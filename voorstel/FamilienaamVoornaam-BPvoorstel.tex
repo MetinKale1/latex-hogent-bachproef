@@ -9,7 +9,7 @@
 \documentclass{hogent-article}
 
 % Invoegen bibliografiebestand
-\addbibresource{voorstel.bib}
+\addbibresource{references.bib}
 
 % Informatie over de opleiding, het vak en soort opdracht
 \studyprogramme{Professionele bachelor toegepaste informatica}
@@ -20,14 +20,15 @@
 % \course{Bachelor thesis}
 % \assignmenttype{Research proposal}
 
-\academicyear{2022-2023} % TODO: pas het academiejaar aan
+\academicyear{2026-2027} % TODO: pas het academiejaar aan
 
 % TODO: Werktitel
-\title{Vul hier de voorgestelde titel van je onderzoek in}
+\title{Geheugenreductie van visienetwerken zonder prestatieverlies: een vergelijking van modelversies op industriële edge-hardware.}
 
 % TODO: Studentnaam en emailadres invullen
-\author{Ernst Aarden}
-\email{ernst.aarden@student.hogent.be}
+\author{Metin Kale}
+\projectrepo{https://github.com/MetinKale1/latex-hogent-bachproef}
+\email{metin.kale@student.hogent.be}
 
 % TODO: Medestudent
 % Gaat het om een bachelorproef in samenwerking met een student in een andere
@@ -36,7 +37,10 @@
 % \email{yasmine.alaoui@student.hogent.be}
 
 % TODO: Geef de co-promotor op
-\supervisor[Co-promotor]{S. Beekman (Synalco, \href{mailto:sigrid.beekman@synalco.be}{sigrid.beekman@synalco.be})}
+
+\supervisor[Co-promotor]{nog niet bekend (Synalco, \href{mailto:sigrid.beekman@synalco.be}{sigrid.beekman@synalco.be})}
+
+
 
 % Binnen welke specialisatierichting uit 3TI situeert dit onderzoek zich?
 % Kies uit deze lijst:
@@ -49,13 +53,13 @@
 % - Als het onderzoek niet past binnen een van deze domeinen specifieer je deze
 %   zelf
 %
-\specialisation{Mobile \& Enterprise development}
+\specialisation{AI & Data Engineering}
 \keywords{Scheme, World Wide Web, $\lambda$-calculus}
 
 \begin{document}
 
 \begin{abstract}
-  Hier schrijf je de samenvatting van je voorstel, als een doorlopende tekst van één paragraaf. Let op: dit is geen inleiding, maar een samenvattende tekst van heel je voorstel met inleiding (voorstelling, kaderen thema), probleemstelling en centrale onderzoeksvraag, onderzoeksdoelstelling (wat zie je als het concrete resultaat van je bachelorproef?), voorgestelde methodologie, verwachte resultaten en meerwaarde van dit onderzoek (wat heeft de doelgroep aan het resultaat?).
+  Visienetwerken voor objectdetectie halen hoge nauwkeurigheid, maar hun geheugengebruik past slecht op compacte edge-hardware in productielijnen. Dit voorstel onderzoektin eencasusbij ArcelorMittal Gent(Zelzate)hoeveelINT8-kwantisatiehetpiekgeheugenendelatentievanYOLOv8-detectoren voor oppervlaktefouten verlaagt op een Jetson Orin Nano, enhoeveelnauwkeurigheiddaarbijverloren gaat. Literatuur over kwantisatie en edge-meting bestaat, maar piekgeheugen per model op industriële edge-hardware wordt zelden gemeten. Het onderzoek meet daarom zelf de geheugen-, latentieen nauwkeurigheidsvoordelen van FP16 en INT8 ten opzichte van FP32, met een vast meetprotocol. Het technische resultaat is een open-source benchmarktool die deze metingen herhaalbaar uitvoert, samen met een tabel en een korte conclusie over de inzetbaarheid van INT8 op dit apparaat.
 \end{abstract}
 
 \tableofcontents
